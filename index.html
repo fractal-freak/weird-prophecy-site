@@ -1030,11 +1030,17 @@
     box-shadow: 0 0 0 2px rgba(12, 11, 10, 0.8);
   }
 
-  /* Five stills stacked, cut from one to the next by the script below */
-  .arcus-film { position: relative; }
-  .arcus-film img { opacity: 0; }
+  /* Five stills stacked. The script below springs each one up over the last,
+     which shrinks back and dims against the dark glass behind it. */
+  .arcus-film { position: relative; overflow: hidden; background: #1b1916; }
+  .arcus-film img { visibility: hidden; transform-origin: 50% 50%; }
   .arcus-film img + img { position: absolute; inset: 0; height: 100%; }
-  .arcus-film img.on { opacity: 1; }
+  .arcus-film img.on { visibility: visible; }
+  .arcus-film img.leaving { visibility: visible; z-index: 1; }
+  .arcus-film img.arriving { visibility: visible; z-index: 2; box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35); }
+
+  /* The strip behind the island belongs to each screen, so it moves with it */
+  .arcus-glass .arcus-film img { padding-top: calc(100cqw * 59 / 402); background: #faf2e2; }
 
   .arcus-hinge {
     width: calc(100% - 26px);
@@ -1101,12 +1107,12 @@
     overflow: hidden;
     background: #faf2e2;
     border-radius: calc(100cqw * 56 / 402);
-    padding-top: calc(100cqw * 59 / 402);
   }
 
   .arcus-glass::before {
     content: '';
     position: absolute;
+    z-index: 3;
     left: 50%;
     top: calc(100cqw * 11 / 402);
     transform: translateX(-50%);
@@ -1945,26 +1951,64 @@
     });
   });
 
-  // ── Arcus screens: one clock turns the laptop and the phone, so they stay in step ──
+  // ── Arcus screens: each one springs up over the last, the phone a beat behind ──
   (function () {
     const shots = document.querySelector('.arcus-shots');
-    if (!shots) return;
+    if (!shots || !shots.animate) return;
     const films = [...shots.querySelectorAll('.arcus-film')].map(f => [...f.querySelectorAll('img')]);
-    const HOLD = 1100; // same pace as arcusastrology.com
+    const HOLD = 4000;       // ms from one change to the next
+    const MOVE = 950;        // ms for a screen to rise and settle
+    const PHONE_LAG = 130;   // ms the phone waits after the laptop
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let timer = null, at = 0;
 
-    function show(i) {
-      at = i;
-      films.forEach(f => f.forEach((img, k) => img.classList.toggle('on', k === i)));
+    // A real spring, written out as a CSS easing. damping 1 lands without
+    // passing its mark, lower values go slightly past and come back.
+    function spring(damping, speed) {
+      const w = speed * Math.sqrt(Math.max(0, 1 - damping * damping));
+      const at = t => damping >= 1
+        ? 1 - Math.exp(-speed * t) * (1 + speed * t)
+        : 1 - Math.exp(-damping * speed * t) * (Math.cos(w * t) + damping * speed / w * Math.sin(w * t));
+      const pts = Array.from({ length: 41 }, (_, i) => i === 40 ? 1 : +at(i / 40).toFixed(4));
+      const css = 'linear(' + pts.join(',') + ')';
+      return CSS.supports('transition-timing-function', css) ? css : 'cubic-bezier(0.22, 1, 0.36, 1)';
+    }
+    const RISE = spring(1, 9.5), SETTLE = spring(0.6, 11);
+
+    function change(film, from, to, delay) {
+      const out = film[from], into = film[to];
+      const opts = { duration: MOVE, delay, fill: 'both' };
+      out.classList.add('leaving');
+      into.classList.add('arriving');
+      const moves = [
+        out.animate({ scale: [1, 0.9], opacity: [1, 0.3], borderRadius: ['0%', '3%'] }, { ...opts, easing: RISE }),
+        into.animate({ translate: ['0 104%', '0 0'] }, { ...opts, easing: RISE }),
+        into.animate({ scale: [0.93, 1] }, { ...opts, easing: SETTLE }),
+        into.animate({ borderRadius: ['3%', '3%', '0%'] }, opts)
+      ];
+      Promise.all(moves.map(m => m.finished)).then(() => {
+        into.classList.add('on');
+        into.classList.remove('arriving');
+        out.classList.remove('on', 'leaving');
+        moves.forEach(m => m.cancel());
+      }).catch(() => {});
     }
 
-    function turn() {
-      if (still.matches) { if (at) show(0); return; }
-      const next = (at + 1) % films[0].length;
-      // Hold the current screen until the next has loaded on every device in view
-      const ready = films.every(f => !f[next].offsetParent || (f[next].complete && f[next].naturalWidth));
-      if (ready) show(next);
+    let timer = null, at = 0, busy = false;
+    async function turn() {
+      if (busy || still.matches || document.hidden) return;
+      busy = true;
+      const from = at, to = (at + 1) % films[0].length;
+      const seen = films.filter(f => f[0].offsetParent);
+      try {
+        // Have the next screen fully ready first, so the move never stutters
+        await Promise.all(seen.map(f => f[to].decode()));
+        films.forEach((f, i) => {
+          if (seen.includes(f)) change(f, from, to, i && seen.length > 1 ? PHONE_LAG : 0);
+          else f.forEach((img, k) => img.classList.toggle('on', k === to));
+        });
+        at = to;
+      } catch (e) { /* not loaded yet, try again next time */ }
+      busy = false;
     }
 
     new IntersectionObserver(([e]) => {

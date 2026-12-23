@@ -1919,7 +1919,7 @@
           <div class="gift-ask">
             <label for="gift-number">Enter the number on your certificate</label>
             <div class="gift-row">
-              <input id="gift-number" name="number" placeholder="ABC-123" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="gift-note">
+              <input id="gift-number" name="number" placeholder="JUPITER-237" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="gift-note">
               <button type="submit" class="booking-cta">Continue</button>
             </div>
             <p class="gift-note" id="gift-note" role="alert"></p>
@@ -2376,8 +2376,8 @@
     tell('');
     if (e.inputType && e.inputType.startsWith('delete')) return;
     if (input.selectionStart !== input.value.length) return;
-    const v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-    input.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v;
+    const m = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').match(/^([A-Z]*)(\d{0,3})/);
+    input.value = m[2] ? m[1] + '-' + m[2] : m[1];
   });
   let busy = false;
   form.addEventListener('submit', async e => {

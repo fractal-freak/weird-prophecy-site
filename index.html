@@ -1024,10 +1024,17 @@
     background: #100f0e;
   }
 
-  .arcus-lid img {
+  .arcus-lid .arcus-film {
     border-radius: 6px;
-    outline: 2px solid rgba(12, 11, 10, 0.8);
+    overflow: hidden;
+    box-shadow: 0 0 0 2px rgba(12, 11, 10, 0.8);
   }
+
+  /* Five stills stacked, cut from one to the next by the script below */
+  .arcus-film { position: relative; }
+  .arcus-film img { opacity: 0; }
+  .arcus-film img + img { position: absolute; inset: 0; height: 100%; }
+  .arcus-film img.on { opacity: 1; }
 
   .arcus-hinge {
     width: calc(100% - 26px);
@@ -1704,14 +1711,26 @@
     <a href="https://arcusastrology.com/" target="_blank" rel="noopener" class="arcus-shots fade-up" aria-label="See Arcus at arcusastrology.com">
       <div class="arcus-mac">
         <div class="arcus-lid">
-          <img src="arcus-desktop.webp?v=2" width="2000" height="1250" loading="lazy" alt="Audre Lorde's birth chart in Arcus on a laptop, with profections, decennials, zodiacal releasing, transits and progressions beside the wheel">
+          <div class="arcus-film">
+            <img class="on" src="arcus-desktop-1.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="Arcus on a laptop, turning through Audre Lorde's birth chart, her transits as a graph, the sky at her birth, her lines on the map, and the dashboard">
+            <img src="arcus-desktop-2.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="">
+            <img src="arcus-desktop-3.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="">
+            <img src="arcus-desktop-4.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="">
+            <img src="arcus-desktop-5.webp" width="2000" height="1250" loading="lazy" decoding="async" alt="">
+          </div>
         </div>
         <div class="arcus-hinge"></div>
         <div class="arcus-base"></div>
       </div>
       <div class="arcus-phone">
         <div class="arcus-glass">
-          <img src="arcus-phone.webp?v=2" width="804" height="1748" loading="lazy" alt="The Arcus dashboard on a phone, listing the transits coming up this week">
+          <div class="arcus-film">
+            <img class="on" src="arcus-phone-1.webp" width="804" height="1748" loading="lazy" decoding="async" alt="The same five screens on a phone">
+            <img src="arcus-phone-2.webp" width="804" height="1748" loading="lazy" decoding="async" alt="">
+            <img src="arcus-phone-3.webp" width="804" height="1748" loading="lazy" decoding="async" alt="">
+            <img src="arcus-phone-4.webp" width="804" height="1748" loading="lazy" decoding="async" alt="">
+            <img src="arcus-phone-5.webp" width="804" height="1748" loading="lazy" decoding="async" alt="">
+          </div>
         </div>
       </div>
     </a>
@@ -1925,6 +1944,34 @@
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+
+  // ── Arcus screens: one clock turns the laptop and the phone, so they stay in step ──
+  (function () {
+    const shots = document.querySelector('.arcus-shots');
+    if (!shots) return;
+    const films = [...shots.querySelectorAll('.arcus-film')].map(f => [...f.querySelectorAll('img')]);
+    const HOLD = 1100; // same pace as arcusastrology.com
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let timer = null, at = 0;
+
+    function show(i) {
+      at = i;
+      films.forEach(f => f.forEach((img, k) => img.classList.toggle('on', k === i)));
+    }
+
+    function turn() {
+      if (still.matches) { if (at) show(0); return; }
+      const next = (at + 1) % films[0].length;
+      // Hold the current screen until the next has loaded on every device in view
+      const ready = films.every(f => !f[next].offsetParent || (f[next].complete && f[next].naturalWidth));
+      if (ready) show(next);
+    }
+
+    new IntersectionObserver(([e]) => {
+      clearInterval(timer);
+      timer = e.isIntersecting ? setInterval(turn, HOLD) : null;
+    }, { threshold: 0.15 }).observe(shots);
+  })();
 
   // ── Slideshow ──
   let slideIdx = 0;

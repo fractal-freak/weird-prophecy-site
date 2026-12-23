@@ -1949,23 +1949,19 @@
     });
   });
 
-  // ── Arcus screens: a button is pressed, the whole screen gives inward a little,
-  //    and it bounces back as the next one. ──
+  // ── Arcus screens: the whole screen gives inward a little and
+  //    bounces back as the next one. ──
   (function () {
     const shots = document.querySelector('.arcus-shots');
     if (!shots) return;
 
-    const HOLD = 2300;     // ms from one press to the next
+    const HOLD = 2300;     // ms from one change to the next
     const DIP = 150;       // ms for the screen to go in
     const SPRING = 480;    // ms for it to bounce back and settle
     const SWAP = 90;       // ms for one screen to become the other, at the bottom of the dip
     const PHONE_LAG = 60;  // ms the phone waits after the laptop
-    const GIVE = 0.05;     // how far in it goes, as a share of its size
+    const GIVE = 0.025;    // how far in it goes, as a share of its size
     const LENGTH = DIP + SPRING;
-
-    // Where each screen's button sits on the screen before it, as a share of width and height
-    const LAPTOP = { dot: 0.014, press: [[0.4883, 0.0227], [0.5217, 0.0227], [0.5575, 0.0227], [0.0842, 0.1173], [0.4475, 0.0227]] };
-    const PHONE = { dot: 0.05, press: [[0.735, 0.0276], [0.835, 0.0276], [0.935, 0.0276], [0.1925, 0.1414], [0.0675, 0.0276]] };
 
     const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -1977,7 +1973,7 @@
       return -Math.exp(-c * u) * (Math.cos(w * u) + c / w * Math.sin(w * u)) * clamp((LENGTH - t) / 120, 0, 1);
     }
 
-    function makeFilm(el, map) {
+    function makeFilm(el) {
       const imgs = [...el.querySelectorAll('img')];
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
@@ -2030,22 +2026,13 @@
           const k = 1 + depth(t) * GIVE, m = clamp((t - DIP + SWAP / 2) / SWAP, 0, 1);
           if (m < 1) put(from, k, 1);
           if (m > 0) put(to, k, m);
-          // The fingertip on the button
-          const touch = t < DIP ? clamp(t / 70, 0, 1) : clamp(1 - (t - DIP) / 140, 0, 1);
-          if (touch) {
-            const W = canvas.width, H = canvas.height, [px, py] = map.press[to];
-            ctx.beginPath();
-            ctx.arc(W / 2 + (px - 0.5) * W * k, H / 2 + (py - 0.5) * H * k, map.dot * W, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(60, 50, 36, ' + 0.2 * touch + ')';
-            ctx.fill();
-          }
         }
       };
     }
 
     const films = [
-      makeFilm(shots.querySelector('.arcus-lid .arcus-film'), LAPTOP),
-      makeFilm(shots.querySelector('.arcus-glass .arcus-film'), PHONE)
+      makeFilm(shots.querySelector('.arcus-lid .arcus-film')),
+      makeFilm(shots.querySelector('.arcus-glass .arcus-film'))
     ];
     const still = window.matchMedia('(prefers-reduced-motion: reduce)');
     let timer = null, at = 0, busy = false;
@@ -2053,7 +2040,7 @@
     async function turn() {
       if (busy || still.matches || document.hidden) return;
       const seen = films.filter(f => f.shown());
-      const from = at, to = (at + 1) % LAPTOP.press.length;
+      const from = at, to = (at + 1) % shots.querySelectorAll('.arcus-glass img').length;
       busy = true;
       try {
         await Promise.all(seen.flatMap(f => [f.load(from), f.load(to)]));

@@ -895,33 +895,38 @@
   }
 }
 
-  /* ── RESOURCES TEASER ── */
-  .resources-teaser {
+  /* ── ARCUS ── */
+  .arcus-section {
     background: var(--parchment);
     padding: 6rem 2rem;
     position: relative;
   }
 
-  .resources-teaser-grid {
+  .arcus-intro {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 4rem;
     align-items: start;
+    margin-bottom: 4rem;
   }
 
-  .resources-teaser-text-col .section-title {
-    margin-bottom: 1.5rem;
-  }
+  .arcus-intro .section-title { margin-bottom: 0; }
 
-  .resources-teaser-text {
-    max-width: 520px;
-    margin: 0 0 2rem;
+  .arcus-text {
+    margin: 0 0 1.8rem;
     color: var(--ink-light);
     font-size: 1rem;
     line-height: 1.8;
   }
 
-  .resources-teaser-cta {
+  .arcus-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.2rem 2rem;
+  }
+
+  .arcus-cta {
     display: inline-flex;
     align-items: center;
     gap: 0.8rem;
@@ -937,7 +942,7 @@
     transition: all 0.4s;
   }
 
-  .resources-teaser-cta:hover {
+  .arcus-cta:hover {
     background: var(--accent);
     border-color: var(--accent);
     color: #fff;
@@ -945,56 +950,67 @@
     box-shadow: 0 8px 25px rgba(196, 75, 40, 0.2);
   }
 
-  .resources-teaser-cta svg {
+  .arcus-cta svg {
     width: 14px;
     height: 14px;
     transition: transform 0.3s;
   }
 
-  .resources-teaser-cta:hover svg { transform: translateX(3px); }
+  .arcus-cta:hover svg { transform: translateX(3px); }
 
-  .resources-teaser-list {
-    display: flex;
-    gap: 1rem;
-    margin-top: 2.5rem;
-    flex-wrap: wrap;
-  }
-
-  .resources-teaser-chip {
+  .arcus-link {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
     letter-spacing: 0.12em;
-    color: var(--ink-faded);
-    padding: 0.45rem 0.9rem;
-    border: 1px solid var(--border);
-    background: var(--cream);
+    color: var(--ink-light);
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 6px;
+    padding: 0.8rem 0;
+    transition: color 0.3s, text-decoration-color 0.3s;
   }
 
-  .resources-teaser-chip.soon { opacity: 0.6; }
+  .arcus-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
 
-  .resources-teaser-image-wrapper {
-    position: relative;
+  .arcus-cta:focus-visible, .arcus-link:focus-visible, .arcus-shots:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
   }
 
-  .resources-teaser-image {
-    width: 100%;
-    aspect-ratio: 3/4;
-    object-fit: cover;
-    filter: grayscale(20%) contrast(1.05);
-    border: 1px solid var(--border);
+  .arcus-shots {
     display: block;
+    position: relative;
+    margin: 0 3rem 3rem 0;
   }
 
-  .resources-teaser-image-wrapper::after {
-    content: '';
+  .arcus-shots img { display: block; border: 1px solid var(--border); }
+
+  .arcus-desktop {
+    position: relative;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 20px 50px rgba(26, 22, 18, 0.12);
+  }
+
+  .arcus-phone {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    left: -12px;
-    bottom: -12px;
-    border: 1px solid var(--border);
-    z-index: -1;
+    right: -3rem;
+    bottom: -3rem;
+    width: 21%;
+    height: auto;
+    border-radius: 22px;
+    box-shadow: 0 16px 40px rgba(26, 22, 18, 0.22);
+    transition: transform 0.4s ease;
+  }
+
+  @media (hover: hover) {
+    .arcus-shots:hover .arcus-phone { transform: translateY(-6px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arcus-phone, .arcus-shots:hover .arcus-phone { transform: none; transition: none; }
   }
 
   /* ── BOOKING ── */
@@ -1325,12 +1341,11 @@
 
     .about-image-wrapper { max-width: 400px; }
 
-    .resources-teaser-grid {
+    .arcus-intro {
       grid-template-columns: 1fr;
-      gap: 2.5rem;
+      gap: 1.8rem;
+      margin-bottom: 3rem;
     }
-
-    .resources-teaser-image-wrapper { max-width: 400px; }
 
     .services-grid { grid-template-columns: 1fr; }
 
@@ -1349,6 +1364,12 @@
     section { padding: 4rem 1.2rem; }
     .hero { padding: 7rem 1.2rem 3rem; }
     .booking-section { padding: 5rem 1.2rem; }
+    .arcus-section { padding: 4rem 1.2rem; }
+
+    /* The desktop picture is unreadable this small, so the phone stands alone */
+    .arcus-shots { margin: 0; }
+    .arcus-desktop { display: none !important; }
+    .arcus-phone { position: static; width: min(270px, 80%); margin: 0 auto; }
   }
 </style>
 </head>
@@ -1564,29 +1585,30 @@
   </div>
 </section>
 
-<!-- ═══════ RESOURCES TEASER ═══════ -->
-<section class="resources-teaser" id="resources-teaser">
+<!-- ═══════ ARCUS ═══════ -->
+<section class="arcus-section" id="arcus">
   <div class="section-inner">
-    <div class="resources-teaser-grid">
-      <div class="resources-teaser-text-col fade-up">
-        <div class="section-label">Free Resources</div>
-        <h2 class="section-title">Tools for <em>your chart</em></h2>
-        <p class="resources-teaser-text">
-          Reading about a transit and want to know what it means for you specifically? The resources page has free interactive tools that show you which houses and topics each transit is activating in your own&nbsp;chart.
+    <div class="section-label">Astrology Software</div>
+    <div class="arcus-intro fade-up">
+      <h2 class="section-title">Arcus, the astrology<br>software <em>I built</em></h2>
+      <div>
+        <p class="arcus-text">
+          Arcus keeps your charts, timing techniques, notes and research in one place, with the Hellenistic methods I practice alongside medieval and modern ones. It works on your computer, your phone and in any browser, and it uses no&nbsp;AI.
         </p>
-        <a href="resources.html" class="resources-teaser-cta">
-          Explore Resources
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
-        </a>
-        <div class="resources-teaser-list">
-          <span class="resources-teaser-chip">Transit Translator</span>
-          <span class="resources-teaser-chip soon">Planet Meanings · Soon</span>
+        <div class="arcus-actions">
+          <a href="https://arcusastrology.com/" target="_blank" rel="noopener" class="arcus-cta">
+            Try Arcus free
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+          </a>
+          <a href="https://arcusastrology.com/calculators/" target="_blank" rel="noopener" class="arcus-link">Free calculators</a>
         </div>
       </div>
-      <div class="resources-teaser-image-wrapper fade-up">
-        <img src="resources.jpg" alt="Astrological resources for working with your chart" class="resources-teaser-image">
-      </div>
     </div>
+
+    <a href="https://arcusastrology.com/" target="_blank" rel="noopener" class="arcus-shots fade-up" aria-label="See Arcus at arcusastrology.com">
+      <img src="arcus-desktop.webp" width="1600" height="1000" loading="lazy" alt="Audre Lorde's birth chart in Arcus on a computer, with profections, zodiacal releasing, transits and progressions beside the wheel" class="arcus-desktop">
+      <img src="arcus-phone.webp" width="804" height="1748" loading="lazy" alt="The Arcus dashboard on a phone, listing the week's transits" class="arcus-phone">
+    </a>
   </div>
 </section>
 

@@ -1914,8 +1914,8 @@
     <div class="gift" id="gift">
       <button type="button" class="gift-toggle" aria-expanded="false" aria-controls="gift-fold">Have a gift certificate?</button>
       <div class="gift-fold" id="gift-fold"><div>
-        <!-- data-checker is the address of the number checker. It only answers in the preview until the live one is set up. -->
-        <form class="gift-card" data-checker="/gift-check" novalidate>
+        <!-- data-checker is the private number checker (Firebase project weird-prophecy-gifts). -->
+        <form class="gift-card" data-checker="https://us-central1-weird-prophecy-gifts.cloudfunctions.net/giftCheck" novalidate>
           <div class="gift-ask">
             <label for="gift-number">Enter the number on your certificate</label>
             <div class="gift-row">

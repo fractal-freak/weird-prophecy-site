@@ -1182,6 +1182,47 @@
 
   .booking-method svg { width: 14px; height: 14px; color: var(--accent); }
 
+  /* ── GIFT CERTIFICATE ── */
+  .gift { max-width: 460px; margin: 2.5rem auto 0; scroll-margin-top: 30vh; }
+  .gift-toggle {
+    font: 400 1rem 'DM Sans', sans-serif;
+    color: var(--ink-light);
+    background: none;
+    border: 0;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 0.35em;
+    transition: color 0.2s, text-decoration-color 0.2s;
+  }
+  .gift-toggle:hover { color: var(--accent-dark); text-decoration-color: currentColor; }
+  .gift-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.35s; }
+  .gift.open .gift-fold { grid-template-rows: 1fr; visibility: visible; }
+  .gift-fold > div { overflow: hidden; min-height: 0; }
+  .gift-card { margin-top: 0.75rem; padding: 1.75rem; background: var(--cream); border: 1px solid var(--border); }
+  .gift-card label { display: block; margin-bottom: 0.9rem; color: var(--ink-light); font-size: 1rem; }
+  .gift-row { display: flex; gap: 0.75rem; }
+  .gift-row input {
+    flex: 1; min-width: 0; height: 52px; padding: 0 1rem;
+    font: 400 1.25rem 'JetBrains Mono', monospace; letter-spacing: 0.12em; text-align: center; text-transform: uppercase;
+    color: var(--ink); background: #fff; border: 1px solid var(--ink-faded); border-radius: 0; -webkit-appearance: none;
+  }
+  .gift-row input::placeholder { color: #756a5d; opacity: 0.7; }
+  .gift-row input[aria-invalid="true"] { border-color: var(--accent-dark); }
+  .gift .booking-cta { height: 52px; padding: 0 1.75rem; justify-content: center; cursor: pointer; }
+  .gift .booking-cta:active { transform: scale(0.98); }
+  .gift .booking-cta[aria-disabled="true"] { opacity: 0.65; cursor: progress; }
+  .gift :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .gift-note { color: var(--accent-dark); font-size: 0.95rem; line-height: 1.5; }
+  .gift-note:not(:empty) { margin-top: 0.9rem; }
+  .gift-good p { margin-bottom: 1.1rem; color: var(--ink); font-size: 1.05rem; line-height: 1.5; }
+  .gift-good .booking-cta { width: 100%; }
+  .gift [hidden] { display: none; }
+  @media (max-width: 420px) { .gift-card { padding: 1.4rem 1.2rem; } .gift-row { flex-direction: column; } .gift-row input { flex: none; width: 100%; } }
+  @media (prefers-reduced-motion: reduce) { .gift-fold, .gift .booking-cta { transition: none; } }
+
   /* ── FOOTER ── */
   footer {
     background: #1a1612;
@@ -1870,6 +1911,26 @@
         Worldwide
       </div>
     </div>
+    <div class="gift" id="gift">
+      <button type="button" class="gift-toggle" aria-expanded="false" aria-controls="gift-fold">Have a gift certificate?</button>
+      <div class="gift-fold" id="gift-fold"><div>
+        <!-- data-checker is the address of the number checker. It only answers in the preview until the live one is set up. -->
+        <form class="gift-card" data-checker="/gift-check" novalidate>
+          <div class="gift-ask">
+            <label for="gift-number">Enter the number on your certificate</label>
+            <div class="gift-row">
+              <input id="gift-number" name="number" placeholder="ABC-123" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="gift-note">
+              <button type="submit" class="booking-cta">Continue</button>
+            </div>
+            <p class="gift-note" id="gift-note" role="alert"></p>
+          </div>
+          <div class="gift-good" hidden>
+            <p tabindex="-1">Your certificate is ready to use.</p>
+            <a class="booking-cta" target="_blank" rel="noopener">Choose your hour</a>
+          </div>
+        </form>
+      </div></div>
+    </div>
   </div>
 </section>
 
@@ -2297,4 +2358,47 @@
   })();
 </script>
 
+<script>
+// Gift certificates: the number is checked before the gift calendar's address is handed over.
+(() => {
+  const box = document.getElementById('gift'), toggle = box.querySelector('.gift-toggle'), form = box.querySelector('form');
+  const input = form.number, note = document.getElementById('gift-note'), go = form.querySelector('[type=submit]');
+  const says = {
+    unknown: 'That number doesn\u2019t match a certificate. Check it and try again.',
+    used: 'This certificate has already been used to book a reading.',
+    wait: 'That\u2019s a lot of tries. Please wait ten minutes and try again.',
+    down: 'We couldn\u2019t check your number just now. Please try again in a minute.'
+  };
+  const tell = t => { note.textContent = t; input.setAttribute('aria-invalid', t ? 'true' : 'false'); };
+  const open = on => { box.classList.toggle('open', on); toggle.setAttribute('aria-expanded', on); };
+  toggle.addEventListener('click', () => { const on = !box.classList.contains('open'); open(on); if (on) input.focus({ preventScroll: true }); });
+  input.addEventListener('input', e => {
+    tell('');
+    if (e.inputType && e.inputType.startsWith('delete')) return;
+    if (input.selectionStart !== input.value.length) return;
+    const v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    input.value = v.length > 3 ? v.slice(0, 3) + '-' + v.slice(3) : v;
+  });
+  let busy = false;
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (busy) return;
+    if (!input.value.trim()) { tell('Type the number on your certificate first.'); return input.focus(); }
+    busy = true; tell(''); go.setAttribute('aria-disabled', 'true'); go.textContent = 'Checking';
+    let a;
+    try {
+      const r = await fetch(form.dataset.checker, { method: 'POST', body: JSON.stringify({ number: input.value }), signal: AbortSignal.timeout(10000) });
+      a = r.ok ? await r.json() : {};
+    } catch { a = {}; }
+    busy = false; go.removeAttribute('aria-disabled'); go.textContent = 'Continue';
+    if (a.result === 'good') {
+      const good = form.querySelector('.gift-good');
+      good.querySelector('a').href = a.url;
+      form.querySelector('.gift-ask').hidden = true; good.hidden = false; good.querySelector('p').focus({ preventScroll: true });
+    } else { tell(says[a.result] || says.down); input.focus({ preventScroll: true }); }
+  });
+  const arrive = () => { if (location.hash === '#gift') { open(true); box.scrollIntoView({ behavior: 'instant', block: 'start' }); } };
+  addEventListener('hashchange', arrive); addEventListener('load', arrive); arrive();
+})();
+</script>
 </body></html>

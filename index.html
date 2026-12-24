@@ -2127,6 +2127,12 @@
     });
   });
 
+  // ── Arriving at a section from another page (Store.html, a shared link) ──
+  addEventListener('load', () => {
+    const at = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (at && at.id !== 'gift' && scrollY < 50) at.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
+
   // ── Arcus screens: the whole screen gives inward a little and
   //    bounces back as the next one. ──
   (function () {

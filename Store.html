@@ -115,6 +115,12 @@
     .nav-links a:hover { color: var(--accent); }
     .nav-links a:hover::after { width: 100%; }
 
+    /* Where you are: the page, or the section being read */
+    .nav-links a[aria-current] { color: var(--accent-dark); }
+    .nav-links a[aria-current]::after { width: 100%; }
+    @media (min-width: 901px) and (max-width: 1080px) { .nav-links { gap: 1.4rem; } }
+    @media (min-width: 901px) and (max-width: 980px) { .nav-links { gap: 1.05rem; } }
+
     .nav-cta {
       font-family: 'JetBrains Mono', monospace !important;
       font-size: 0.65rem !important;
@@ -436,7 +442,8 @@
     <li><a href="index.html#services">Services</a></li>
     <li><a href="index.html#arcus">Software</a></li>
     <li><a href="index.html#writings">Forecasts</a></li>
-    <li><a href="Store.html">Store</a></li>
+    <li><a aria-current="page" href="Store.html">Store</a></li>
+    <li><a href="index.html#gifts">Gifts</a></li>
     <li><a href="index.html#contact">Contact</a></li>
     <li><a href="https://cal.com/kevin-soares-rcjn5n" target="_blank" class="nav-cta">Book a Reading</a></li>
   </ul>
@@ -502,6 +509,7 @@
       <a href="index.html#arcus">Software</a>
       <a href="index.html#writings">Forecasts</a>
       <a href="Store.html">Store</a>
+      <a href="index.html#gifts">Gifts</a>
       <a href="index.html#contact">Contact</a>
       <a href="https://cal.com/kevin-soares-rcjn5n" target="_blank">Book a Reading</a>
     </div>

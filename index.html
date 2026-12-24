@@ -295,6 +295,12 @@
   .nav-links a:hover { color: var(--accent); }
   .nav-links a:hover::after { width: 100%; }
 
+    /* Where you are: the page, or the section being read */
+    .nav-links a[aria-current] { color: var(--accent-dark); }
+    .nav-links a[aria-current]::after { width: 100%; }
+    @media (min-width: 901px) and (max-width: 1080px) { .nav-links { gap: 1.4rem; } }
+    @media (min-width: 901px) and (max-width: 980px) { .nav-links { gap: 1.05rem; } }
+
   .nav-cta {
     font-family: 'JetBrains Mono', monospace !important;
     font-size: 0.65rem !important;
@@ -1593,6 +1599,7 @@
     <li><a href="#arcus">Software</a></li>
     <li><a href="#writings">Forecasts</a></li>
     <li><a href="Store.html">Store</a></li>
+    <li><a href="#gifts">Gifts</a></li>
     <li><a href="#contact">Contact</a></li>
     <li>
   <a href="https://cal.com/kevin-soares-rcjn5n"
@@ -2065,6 +2072,7 @@
       <a href="#arcus">Software</a>
       <a href="#writings">Forecasts</a>
       <a href="Store.html">Store</a>
+      <a href="#gifts">Gifts</a>
       <a href="#contact">Contact</a>
       <a href="https://cal.com/kevin-soares-rcjn5n" target="_blank">Book a Reading</a>
     </div>
@@ -2126,6 +2134,21 @@
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+
+  // ── The menu underlines the section being read ──
+  (() => {
+    const link = id => links.querySelector(id === 'store' ? 'a[href="Store.html"]' : `a[href="#${id}"]`);
+    const parts = [...document.querySelectorAll('section')].map(el => ({ el, a: el.id ? link(el.id) : null }));
+    let on = null;
+    const mark = () => {
+      let at = parts[0];
+      for (const p of parts) if (p.el.getBoundingClientRect().top <= innerHeight * 0.4) at = p;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) at = parts[parts.length - 1];
+      if (at.a === on) return;
+      on?.removeAttribute('aria-current'); on = at.a; on?.setAttribute('aria-current', 'true');
+    };
+    addEventListener('scroll', mark, { passive: true }); addEventListener('resize', mark); addEventListener('load', mark); mark();
+  })();
 
   // ── Arriving at a section from another page (Store.html, a shared link) ──
   addEventListener('load', () => {

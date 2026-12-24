@@ -1223,6 +1223,31 @@
   @media (max-width: 420px) { .gift-card { padding: 1.4rem 1.2rem; } .gift-row { flex-direction: column; } .gift-row input { flex: none; width: 100%; } }
   @media (prefers-reduced-motion: reduce) { .gift-fold, .gift .booking-cta { transition: none; } }
 
+  /* ── GIFT CERTIFICATES SHOWCASE ── */
+  .gifts-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; list-style: none; margin: 3.5rem 0 3.75rem; }
+  .gifts-row li { transform: translateY(var(--y)) rotate(var(--r)); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .gifts-row li:nth-child(1) { --r: -4deg; --y: 16px; }
+  .gifts-row li:nth-child(2) { --r: -1.3deg; --y: 0px; }
+  .gifts-row li:nth-child(3) { --r: 1.3deg; --y: 0px; }
+  .gifts-row li:nth-child(4) { --r: 4deg; --y: 16px; }
+  .gifts-row img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 7; box-shadow: 0 14px 34px rgba(26, 22, 18, 0.24); }
+  .gifts-foot { display: flex; align-items: center; justify-content: space-between; gap: 2.5rem; }
+  .gifts-foot p { max-width: 540px; color: var(--ink-light); font-size: 1rem; line-height: 1.7; }
+  .gifts-act { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; flex: none; }
+  .gifts-have { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-light); font-size: 0.95rem; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 0.35em; transition: color 0.2s; }
+  .gifts-have:hover { color: var(--accent-dark); }
+  .gifts-section :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+  @media (hover: hover) { .gifts-row li:hover { transform: translateY(-10px) rotate(0deg) scale(1.03); z-index: 1; } }
+  @media (max-width: 900px) {
+    .gifts-row { display: flex; gap: 1rem; margin: 2rem -2rem 1.25rem; padding: 0.75rem 2rem 2.5rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 2rem; scrollbar-width: none; }
+    .gifts-row::-webkit-scrollbar { display: none; }
+    .gifts-row li, .gifts-row li:hover { flex: 0 0 min(68vw, 300px); scroll-snap-align: start; transform: none; }
+    .gifts-foot { flex-direction: column; align-items: flex-start; gap: 1.75rem; }
+    .gifts-act { align-items: flex-start; }
+  }
+  @media (max-width: 600px) { .gifts-row { margin-inline: -1.2rem; padding-inline: 1.2rem; scroll-padding: 0 1.2rem; } }
+  @media (prefers-reduced-motion: reduce) { .gifts-row li { transition: none; } }
+
   /* ── FOOTER ── */
   footer {
     background: #1a1612;
@@ -1885,6 +1910,32 @@
 
 <hr class="divider">
 
+<!-- ═══════ GIFT CERTIFICATES ═══════ -->
+<section class="gifts-section" id="gifts">
+  <div class="section-inner">
+    <div class="section-label">Gift Certificates</div>
+    <h2 class="section-title fade-up">Give someone<br><em>their hour</em></h2>
+    <ul class="gifts-row fade-up" tabindex="0" aria-label="The four gift certificate designs">
+      <li><img src="gift-zeus.webp" width="840" height="1176" loading="lazy" alt="Gift certificate with a marble head of Zeus against a red sunset"></li>
+      <li><img src="gift-goat.webp" width="840" height="1176" loading="lazy" alt="Gift certificate with an orange and blue goat against a bright sky"></li>
+      <li><img src="gift-bull.webp" width="840" height="1176" loading="lazy" alt="Gift certificate with a golden bull against a red sunset"></li>
+      <li><img src="gift-aphrodite.webp" width="840" height="1176" loading="lazy" alt="Gift certificate with a green marble head of Aphrodite against a bright sky"></li>
+    </ul>
+    <div class="gifts-foot fade-up">
+      <p>Each certificate is good for one ancient astrology reading with me. Choose a design and I'll send it to you with their name and number on it. They pick the hour that suits&nbsp;them.</p>
+      <div class="gifts-act">
+        <a href="https://www.instagram.com/fractal_freak/" target="_blank" rel="noopener" class="store-buy-btn">
+          Message me to give one
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"></path></svg>
+        </a>
+        <a href="#gift" class="gifts-have">Already have a certificate?</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
 <!-- ═══════ BOOKING ═══════ -->
 <section class="booking-section" id="booking">
   <div class="section-inner">
@@ -2397,6 +2448,7 @@
       form.querySelector('.gift-ask').hidden = true; good.hidden = false; good.querySelector('p').focus({ preventScroll: true });
     } else { tell(says[a.result] || says.down); input.focus({ preventScroll: true }); }
   });
+  document.querySelector('.gifts-have').addEventListener('click', () => open(true));
   const arrive = () => { if (location.hash === '#gift') { open(true); box.scrollIntoView({ behavior: 'instant', block: 'start' }); } };
   addEventListener('hashchange', arrive); addEventListener('load', arrive); arrive();
 })();
